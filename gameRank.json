@@ -1,0 +1,283 @@
+{
+  "slot": {
+    "61577311656567": {
+      "name": "Mustahid Bin Jihad",
+      "totalPlayed": 12,
+      "totalWins": 4,
+      "totalLoss": 8,
+      "totalBet": 120000000,
+      "totalWinAmount": 80000000,
+      "highestWin": 20000000,
+      "lastPlayed": "2026-03-01T22:02:22.359Z"
+    },
+    "61581548070081": {
+      "name": "Victorero Z. Aurvi",
+      "totalPlayed": 43,
+      "totalWins": 13,
+      "totalLoss": 30,
+      "totalBet": 103314000000,
+      "totalWinAmount": 11504000000,
+      "highestWin": 5000000000,
+      "lastPlayed": "2026-03-05T18:00:17.871Z"
+    },
+    "100080209824434": {
+      "name": "Rintaha Islam",
+      "totalPlayed": 1,
+      "totalWins": 1,
+      "totalLoss": 0,
+      "totalBet": 10000000,
+      "totalWinAmount": 20000000,
+      "highestWin": 20000000,
+      "lastPlayed": "2026-02-27T10:33:05.131Z"
+    },
+    "61588285017122": {
+      "name": "Deadd Rafi",
+      "totalPlayed": 37,
+      "totalWins": 14,
+      "totalLoss": 23,
+      "totalBet": 346007221,
+      "totalWinAmount": 287000000,
+      "highestWin": 27000000,
+      "lastPlayed": "2026-03-08T02:12:27.082Z"
+    },
+    "61587245340646": {
+      "name": "Sung Jin-woo",
+      "totalPlayed": 61,
+      "totalWins": 19,
+      "totalLoss": 42,
+      "totalBet": 270618000,
+      "totalWinAmount": 178896000,
+      "highestWin": 20000000,
+      "lastPlayed": "2026-03-01T15:37:30.984Z"
+    },
+    "100088598232576": {
+      "name": "Araf Al Aronno",
+      "totalPlayed": 2,
+      "totalWins": 2,
+      "totalLoss": 0,
+      "totalBet": 19999999,
+      "totalWinAmount": 59999998,
+      "highestWin": 40000000,
+      "lastPlayed": "2026-02-27T15:32:02.904Z"
+    },
+    "100027192704821": {
+      "name": "Zishan Al Islam",
+      "totalPlayed": 16,
+      "totalWins": 8,
+      "totalLoss": 8,
+      "totalBet": 900224333330,
+      "totalWinAmount": 1800120666666,
+      "highestWin": 1800000000000,
+      "lastPlayed": "2026-03-08T04:17:42.533Z"
+    },
+    "61584718351334": {
+      "name": "Abrar Zayan",
+      "totalPlayed": 30,
+      "totalWins": 13,
+      "totalLoss": 17,
+      "totalBet": 300000000,
+      "totalWinAmount": 290000000,
+      "highestWin": 40000000,
+      "lastPlayed": "2026-03-01T15:52:51.920Z"
+    },
+    "100058798620745": {
+      "name": "Israt Jahan",
+      "totalPlayed": 30,
+      "totalWins": 10,
+      "totalLoss": 20,
+      "totalBet": 300000000,
+      "totalWinAmount": 280000000,
+      "highestWin": 100000000,
+      "lastPlayed": "2026-03-01T21:20:49.303Z"
+    },
+    "61586805234436": {
+      "name": "Arohi Ivne",
+      "totalPlayed": 1,
+      "totalWins": 0,
+      "totalLoss": 1,
+      "totalBet": 10000000,
+      "totalWinAmount": 0,
+      "highestWin": 0,
+      "lastPlayed": "2026-03-01T16:36:18.829Z"
+    },
+    "100016306893842": {
+      "name": "Zamshed Al Islam Zishan",
+      "totalPlayed": 1,
+      "totalWins": 0,
+      "totalLoss": 1,
+      "totalBet": 10000000,
+      "totalWinAmount": 0,
+      "highestWin": 0,
+      "lastPlayed": "2026-03-01T20:43:05.679Z"
+    },
+    "100090157804308": {
+      "name": "Sanjida Akter",
+      "totalPlayed": 140,
+      "totalWins": 48,
+      "totalLoss": 92,
+      "totalBet": 1036002998,
+      "totalWinAmount": 898001900,
+      "highestWin": 60000000,
+      "lastPlayed": "2026-03-05T18:40:16.647Z"
+    },
+    "61588293783273": {
+      "name": "Amane Kun",
+      "totalPlayed": 3,
+      "totalWins": 0,
+      "totalLoss": 3,
+      "totalBet": 30000000,
+      "totalWinAmount": 0,
+      "highestWin": 0,
+      "lastPlayed": "2026-03-01T22:00:13.109Z"
+    },
+    "61577623389436": {
+      "name": "Aurora Chowdhury",
+      "totalPlayed": 26,
+      "totalWins": 8,
+      "totalLoss": 18,
+      "totalBet": 260000000,
+      "totalWinAmount": 250000000,
+      "highestWin": 100000000,
+      "lastPlayed": "2026-03-01T23:28:31.448Z"
+    },
+    "100052494243417": {
+      "name": "Shah Munaeem Ahmed",
+      "totalPlayed": 21,
+      "totalWins": 10,
+      "totalLoss": 11,
+      "totalBet": 180000000,
+      "totalWinAmount": 190000000,
+      "highestWin": 28000000,
+      "lastPlayed": "2026-03-05T18:50:15.356Z"
+    },
+    "61559194154703": {
+      "name": "Anannya Avni Subu",
+      "totalPlayed": 9,
+      "totalWins": 3,
+      "totalLoss": 6,
+      "totalBet": 90000000,
+      "totalWinAmount": 60000000,
+      "highestWin": 20000000,
+      "lastPlayed": "2026-03-05T08:46:25.117Z"
+    },
+    "61580508373049": {
+      "name": "Jack",
+      "totalPlayed": 2,
+      "totalWins": 0,
+      "totalLoss": 2,
+      "totalBet": 20000000,
+      "totalWinAmount": 0,
+      "highestWin": 0,
+      "lastPlayed": "2026-03-02T08:05:54.366Z"
+    },
+    "61581600892153": {
+      "name": "Explosions X Sanjida",
+      "totalPlayed": 19,
+      "totalWins": 6,
+      "totalLoss": 13,
+      "totalBet": 113000000,
+      "totalWinAmount": 81000000,
+      "highestWin": 21000000,
+      "lastPlayed": "2026-03-02T14:04:00.715Z"
+    },
+    "61564767625950": {
+      "name": "Afiya Jannat",
+      "totalPlayed": 7,
+      "totalWins": 4,
+      "totalLoss": 3,
+      "totalBet": 70000000,
+      "totalWinAmount": 160000000,
+      "highestWin": 100000000,
+      "lastPlayed": "2026-03-05T08:46:03.121Z"
+    }
+  },
+  "dice": {
+    "61581548070081": {
+      "name": "Victorero Z. Aurvi",
+      "totalPlayed": 3,
+      "totalWins": 1,
+      "totalLoss": 2,
+      "totalBet": 35000000,
+      "totalWinAmount": 40000000,
+      "highestWin": 40000000,
+      "lastPlayed": "2026-03-01T15:38:10.155Z"
+    },
+    "100088598232576": {
+      "name": "Araf Al Aronno",
+      "totalPlayed": 1,
+      "totalWins": 0,
+      "totalLoss": 1,
+      "totalBet": 10000000,
+      "totalWinAmount": 0,
+      "highestWin": 0,
+      "lastPlayed": "2026-02-27T15:34:03.616Z"
+    },
+    "61587245340646": {
+      "name": "Sung Jin-woo",
+      "totalPlayed": 30,
+      "totalWins": 8,
+      "totalLoss": 22,
+      "totalBet": 98483000,
+      "totalWinAmount": 248345000,
+      "highestWin": 175000000,
+      "lastPlayed": "2026-03-01T22:00:08.801Z"
+    },
+    "61577311656567": {
+      "name": "Mustahid Bin Jihad",
+      "totalPlayed": 3,
+      "totalWins": 1,
+      "totalLoss": 2,
+      "totalBet": 28000000,
+      "totalWinAmount": 20000000,
+      "highestWin": 20000000,
+      "lastPlayed": "2026-03-01T20:45:28.688Z"
+    },
+    "61584718351334": {
+      "name": "Abrar Zayan",
+      "totalPlayed": 30,
+      "totalWins": 8,
+      "totalLoss": 22,
+      "totalBet": 300000000,
+      "totalWinAmount": 210000000,
+      "highestWin": 40000000,
+      "lastPlayed": "2026-03-01T22:07:56.029Z"
+    },
+    "100090157804308": {
+      "name": "Sanjida Akter",
+      "totalPlayed": 18,
+      "totalWins": 10,
+      "totalLoss": 8,
+      "totalBet": 137000000,
+      "totalWinAmount": 202000000,
+      "highestWin": 40000000,
+      "lastPlayed": "2026-03-02T15:27:38.417Z"
+    },
+    "100052494243417": {
+      "name": "Shah Munaeem Ahmed",
+      "totalPlayed": 1,
+      "totalWins": 1,
+      "totalLoss": 0,
+      "totalBet": 8000000,
+      "totalWinAmount": 16000000,
+      "highestWin": 16000000,
+      "lastPlayed": "2026-03-02T15:01:19.766Z"
+    }
+  },
+  "word": {},
+  "animal": {
+    "61581548070081": {
+      "name": "Victorero Z. Aurvi",
+      "totalPlayed": 9,
+      "totalWins": 7,
+      "totalLoss": 2,
+      "lastPlayed": "2026-03-05T06:10:25.593Z"
+    },
+    "61588285017122": {
+      "name": "Deadd Rafi",
+      "totalPlayed": 9,
+      "totalWins": 8,
+      "totalLoss": 1,
+      "lastPlayed": "2026-03-07T18:13:28.437Z"
+    }
+  }
+}

@@ -1,106 +1,143 @@
 const axios = require("axios");
-const fs = require("fs-extra");
-const path = require("path");
+const { createCanvas, loadImage } = require('canvas');
+const fs = require('fs-extra');
+const path = require('path');
+const { getStreamFromURL } = global.utils;
 
-const mahmud = async () => {
-        const base = await axios.get("https://raw.githubusercontent.com/mahmudx7/HINATA/main/baseApiUrl.json");
-        return base.data.mahmud;
-};
+async function generatePinterestCanvas(imageUrls, query, page, totalPages) {
+    const canvasWidth = 800;
+    const canvasHeight = 1600;
+    const canvas = createCanvas(canvasWidth, canvasHeight);
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#1e1e1e';
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '24px Arial';
+    ctx.textAlign = 'left';
+    ctx.fillText('🔍 Pinterest Searcher', 20, 45);
+
+    ctx.font = '16px Arial';
+    ctx.fillStyle = '#b0b0b0';
+    ctx.fillText(`Search results of "${query}", Showing ${imageUrls.length} images.`, 20, 75);
+
+    const numColumns = 3;
+    const padding = 15;
+    const columnWidth = (canvasWidth - (padding * (numColumns + 1))) / numColumns;
+    const columnHeights = Array(numColumns).fill(100);
+
+    const loadedImages = await Promise.all(
+        imageUrls.map(url => loadImage(url).catch(e => {
+            console.error(`Failed to load image: ${url}`);
+            return null; 
+        }))
+    );
+
+    for (let i = 0; i < loadedImages.length; i++) {
+        const img = loadedImages[i];
+        if (!img) continue;
+
+        const minHeight = Math.min(...columnHeights);
+        const columnIndex = columnHeights.indexOf(minHeight);
+
+        const x = padding + columnIndex * (columnWidth + padding);
+        const y = minHeight + padding;
+
+        const scale = columnWidth / img.width;
+        const scaledHeight = img.height * scale;
+
+        ctx.drawImage(img, x, y, columnWidth, scaledHeight);
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+        ctx.fillRect(x, y, 50, 24);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 14px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`#${i + 1}`, x + 25, y + 12);
+
+        ctx.fillStyle = '#b0b0b0';
+        ctx.font = '10px Arial';
+        ctx.fillText(`${img.width} x ${img.height}`, x + columnWidth - 30, y + scaledHeight - 8);
+
+        columnHeights[columnIndex] += scaledHeight + padding;
+    }
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 18px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(`YukiBot - Page ${page}/${totalPages}`, canvasWidth / 2, Math.max(...columnHeights) + 40);
+
+    const outputPath = path.join(__dirname, 'cache', `pinterest_page_${Date.now()}.png`);
+    await fs.ensureDir(path.dirname(outputPath));
+    const buffer = canvas.toBuffer('image/png');
+    fs.writeFileSync(outputPath, buffer);
+
+    return outputPath;
+}
 
 module.exports = {
-        config: {
-                name: "pin",
-                aliases: ["pinterest", "pic"],
-                version: "1.7",
-                author: "MahMUD",
-                countDown: 10,
-                role: 0,
-                description: {
-                        bn: "পিন্টারেস্ট থেকে যেকোনো ছবি সার্চ করে ডাউনলোড করুন",
-                        en: "Search and download images from Pinterest",
-                        vi: "Tìm kiếm và tải xuống hình ảnh từ Pinterest"
-                },
-                category: "image gen",
-                guide: {
-                        bn: '   {pn} <নাম> - <পরিমাণ>: (যেমন: {pn} goku - 10)',
-                        en: '   {pn} <query> - <amount>: (Ex: {pn} goku - 10)',
-                        vi: '   {pn} <từ khóa> - <số lượng>: (VD: {pn} goku - 10)'
-                }
-        },
+  config: {
+    name: "pinterest",
+    requiredMoney: 2000,
+    aliases: ["Pinterest", "pin"],
+    version: "2.0",
+    author: "Mahi--",
+    countDown: 10,
+    role: 0,
+    shortDescription: "Search Pinterest for images",
+    longDescription: "Search Pinterest for images, with canvas view for Browse.",
+    category: "image",
+    guide: {
+      en: "{pn} query [-count]\n" +
+          "• If count is used, it sends images directly.\n" +
+          "• If no count, it shows an interactive canvas.\n" +
+          "• Example: {pn} cute cat -5 (direct send)\n" +
+          "• Example: {pn} anime wallpaper (canvas view)"
+    }
+  },
 
-        langs: {
-                bn: {
-                        noInput: "× বেবি, কী ছবি খুঁজছো? নাম ও পরিমাণ দাও! 🔍\nউদাহরণ: {pn} goku - 10",
-                        noData: "× দুঃখিত, আপনার সার্চ অনুযায়ী কোনো ছবি পাওয়া যায়নি।",
-                        success: "✅ | আপনার জন্য \"%1\" এর %2টি ছবি এখানে রয়েছে:",
-                        error: "× সমস্যা হয়েছে: %1। প্রয়োজনে Contact MahMUD।"
-                },
-                en: {
-                        noInput: "× Baby, please enter a search query and amount! 🔍\nExample: {pn} goku - 10",
-                        noData: "× Sorry, no images found for your query.",
-                        success: "✅ | Here are your %2 images for \"%1\":",
-                        error: "× API error: %1. Contact MahMUD for help."
-                },
-                vi: {
-                        noInput: "× Cưng ơi, hãy nhập từ khóa và số lượng! 🔍\nVD: {pn} goku - 10",
-                        noData: "× Rất tiếc, không tìm thấy hình ảnh nào.",
-                        success: "✅ | Đây là %2 hình ảnh cho \"%1\":",
-                        error: "× Lỗi: %1. Liên hệ MahMUD để hỗ trợ."
-                }
-        },
+  onStart: async function({ api, args, message, event }) {
+    try {
+      let count = null;
+      const countArg = args.find(arg => /^-\d+$/.test(arg));
+      if (countArg) {
+        count = parseInt(countArg.slice(1), 10);
+        args = args.filter(arg => arg !== countArg);
+      }
+      const query = args.join(" ").trim();
+      if (!query) {
+        return message.reply("Please provide a search query.");
+      }
 
-        onStart: async function ({ api, event, args, message, getLang }) {
-                const authorName = String.fromCharCode(77, 97, 104, 77, 85, 68);
-                if (this.config.author !== authorName) {
-                        return api.sendMessage("You are not authorized to change the author name.", event.threadID, event.messageID);
-                }
+      const processingMessage = await message.reply("🔍 Searching on Pinterest wait...");
 
-                const queryAndLength = args.join(" ").split("-");
-                const keySearch = queryAndLength[0]?.trim();
-                const count = queryAndLength[1]?.trim();
-                const numberSearch = count ? Math.min(parseInt(count), 20) : 6;
+      if (count) { // Logic for sending multiple attachments directly
+        const res = await axios.get(`https://egret-driving-cattle.ngrok-free.app/api/pin?query=${encodeURIComponent(query)}&num=${count}`);
+        const urls = res.data.results || [];
 
-                if (!keySearch) return message.reply(getLang("noInput"));
-
-                const cacheDir = path.join(__dirname, "cache");
-                if (!fs.existsSync(cacheDir)) fs.mkdirSync(cacheDir, { recursive: true });
-
-                try {
-                        api.setMessageReaction("⏳", event.messageID, () => {}, true);
-
-                        const apiUrl = await mahmud();
-                        const response = await axios.get(
-                                `${apiUrl}/api/pin/mahmud?query=${encodeURIComponent(keySearch)}&limit=${numberSearch}`
-                        );
-
-                        const data = response.data.images;
-                        if (!data || data.length === 0) {
-                                api.setMessageReaction("❌", event.messageID, () => {}, true);
-                                return message.reply(getLang("noData"));
-                        }
-
-                        const attachments = [];
-                        for (let i = 0; i < data.length; i++) {
-                                const imgRes = await axios.get(data[i], { responseType: "arraybuffer" });
-                                const imgPath = path.join(cacheDir, `pin_${Date.now()}_${i}.jpg`);
-                                await fs.outputFile(imgPath, imgRes.data);
-                                attachments.push(fs.createReadStream(imgPath));
-                        }
-
-                        await message.reply({
-                                body: getLang("success", keySearch, attachments.length),
-                                attachment: attachments
-                        }, () => {
-                                api.setMessageReaction("✅", event.messageID, () => {}, true);
-                                attachments.forEach(att => {
-                                        if (fs.existsSync(att.path)) fs.unlinkSync(att.path);
-                                });
-                        });
-
-                } catch (err) {
-                        console.error("Pinterest Error:", err);
-                        api.setMessageReaction("❌", event.messageID, () => {}, true);
-                        return message.reply(getLang("error", err.message));
-                }
+        if (urls.length === 0) {
+            return message.reply(`No images found for "${query}".`);
         }
-};
+
+        const streams = await Promise.all(urls.map(url => getStreamFromURL(url).catch(() => null)));
+        const validStreams = streams.filter(s => s);
+
+        await message.reply({
+            body: `Here are ${validStreams.length} image(s) for "${query}":`,
+            attachment: validStreams
+        });
+
+      } else { // Logic for canvas view
+        const res = await axios.get(`https://egret-driving-cattle.ngrok-free.app/api/pin?query=${encodeURIComponent(query)}&num=90`);
+        const allImageUrls = res.data.results || [];
+
+        if (allImageUrls.length === 0) {
+            return message.reply(`No images found for "${query}".`);
+        }
+
+        const imagesPerPage = 21;
+        const totalPages = Math.ceil(allImageUrls.length / imagesPerPage);
+        const i

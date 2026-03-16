@@ -1,80 +1,81 @@
 const axios = require("axios");
+const fs = require("fs");
+const path = require("path");
 
-const mahmud = async () => {
-        const base = await axios.get("https://raw.githubusercontent.com/mahmudx7/HINATA/main/baseApiUrl.json");
-        return base.data.mahmud;
-};
+const API = "https://screenshot-etc-deviation-causing.trycloudflare.com";
 
 module.exports = {
-        config: {
-                name: "sing",
-                version: "1.7",
-                author: "MahMUD",
-                countDown: 10,
-                role: 0,
-                description: {
-                        bn: "যেকোনো গান সার্চ করে অডিও ফাইল ডাউনলোড করুন",
-                        en: "Search and download any song as an audio file",
-                        vi: "Tìm kiếm và tải xuống bất kỳ bài hát nào dưới dạng tệp âm thanh"
-                },
-                category: "music",
-                guide: {
-                        bn: '   {pn} <গানের নাম>: গান ডাউনলোড করতে নাম লিখুন',
-                        en: '   {pn} <song name>: Enter song name to download',
-                        vi: '   {pn} <tên bài hát>: Nhập tên bài hát để tải xuống'
-                }
-        },
+  config: {
+    name: "sing",
+    version: "8.0",
+    author: "ariyan",
+    role: 0,
+    category: "media",
+    countDown: 3
+  },
 
-        langs: {
-                bn: {
-                        noInput: "× বেবি, গানের নাম তো দাও! 🎵\nউদাহরণ: {pn} shape of you",
-                        success: "✅ | এই নাও তোমার গান বেবি <😘\n• 𝐒𝐨𝐧𝐠: %1",
-                        error: "× সমস্যা হয়েছে: %1। প্রয়োজনে Contact MahMUD।"
-                },
-                en: {
-                        noInput: "× Baby, please provide a song name! 🎵\nExample: {pn} shape of you",
-                        success: "✅ | Here's your requested song baby <😘\n• 𝐒𝐨𝐧𝐠: %1",
-                        error: "× API error: %1. Contact MahMUD for help."
-                },
-                vi: {
-                        noInput: "× Cưng ơi, vui lòng cung cấp tên bài hát! 🎵\nVí dụ: {pn} shape of you",
-                        success: "✅ | Bài hát của cưng đây <😘\n• 𝐁𝐚̀𝐢 𝐡𝐚́𝐭: %1",
-                        error: "× Lỗi: %1. Liên hệ MahMUD để hỗ trợ."
-                }
-        },
+  onStart: async function ({ args, message }) {
+    const query = args.join(" ").trim();
+    if (!query) return;
 
-        onStart: async function ({ api, event, args, message, getLang }) {
-                const authorName = String.fromCharCode(77, 97, 104, 77, 85, 68);
-                if (this.config.author !== authorName) {
-                        return api.sendMessage("You are not authorized to change the author name.", event.threadID, event.messageID);
-                }
+    try {
+      if (query.startsWith("http"))
+        return send(query, message);
 
-                const query = args.join(" ");
-                if (!query) return message.reply(getLang("noInput"));
+      const id = await first(query + " official audio topic");
+      if (!id) return;
 
-                try {
-                        api.setMessageReaction("⌛", event.messageID, () => {}, true);
-
-                        const baseUrl = await mahmud();
-                        const apiUrl = `${baseUrl}/api/song/mahmud?query=${encodeURIComponent(query)}`;
-
-                        const response = await axios({
-                                method: "GET",
-                                url: apiUrl,
-                                responseType: "stream"
-                        });
-
-                        return message.reply({
-                                body: getLang("success", query),
-                                attachment: response.data
-                        }, () => {
-                                api.setMessageReaction("🪽", event.messageID, () => {}, true);
-                        });
-
-                } catch (err) {
-                        console.error("Sing Error:", err);
-                        api.setMessageReaction("❌", event.messageID, () => {}, true);
-                        return message.reply(getLang("error", err.message));
-                }
-        }
+      send(`https://youtube.com/watch?v=${id}`, message);
+    } catch {}
+  }
 };
+
+async function send(url, message) {
+  try {
+    const file = path.join(__dirname, "cache", Date.now() + ".mp3");
+    await fs.promises.mkdir(path.dirname(file), { recursive: true });
+
+    const res = await axios({
+      method: "GET",
+      url: `${API}/download?url=${encodeURIComponent(url)}&type=audio`,
+      responseType: "stream",
+      timeout: 600000,
+      headers: {
+        "User-Agent": "Mozilla/5.0",
+        "Accept": "*/*",
+        "Connection": "keep-alive"
+      }
+    });
+
+    await new Promise((ok, err) => {
+      const w = fs.createWriteStream(file);
+      res.data.pipe(w);
+      w.on("finish", ok);
+      w.on("error", err);
+    });
+
+    await message.reply({ attachment: fs.createReadStream(file) });
+    fs.unlink(file, () => {});
+  } catch {}
+}
+
+async function first(q) {
+  try {
+    const { data } = await axios.get(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`);
+    const raw = data.split("var ytInitialData = ")[1]?.split(";</script>")[0];
+    if (!raw) return null;
+
+    const json = JSON.parse(raw);
+    let id = null;
+
+    (function scan(o) {
+      if (id || !o || typeof o !== "object") return;
+      if (o.videoRenderer?.videoId) id = o.videoRenderer.videoId;
+      for (const k in o) scan(o[k]);
+    })(json);
+
+    return id;
+  } catch {
+    return null;
+  }
+}

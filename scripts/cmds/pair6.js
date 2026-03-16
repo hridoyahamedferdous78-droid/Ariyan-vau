@@ -1,100 +1,103 @@
-const axios = require("axios");
-const fs = require("fs-extra");
+const { createCanvas, loadImage } = require("canvas");
+const fs = require("fs");
 const path = require("path");
-
-const baseApiUrl = async () => {
-  const base = await axios.get("https://raw.githubusercontent.com/mahmudx7/exe/main/baseApiUrl.json");
-  return base.data.mahmud;
-};
 
 module.exports = {
   config: {
     name: "pair6",
-    version: "1.0",
-    author: "Vydron1122",
-    countDown: 10,
-    role: 0,
-    description: {
-      en: "💕 Romantic anime couple style with profile pictures (Style 6)"
-    },
-    category: "love",
-    guide: {
-      en: "{pn} - Find your romantic anime match"
-    }
+    aliases: ["pr6"],
+    author: "@ariyan",
+    category: "TOOLS",
+    version: "1.0.0",
+    countDown: 5
   },
 
-  langs: {
-    en: {
-      noGender: "❌ Baby, your gender is not defined in your profile",
-      noMatch: "😢 Sorry, no match found for you in this group",
-      success: "💕 𝐑𝐨𝐦𝐚𝐧𝐭𝐢𝐜 𝐀𝐧𝐢𝐦𝐞 𝐂𝐨𝐮𝐩𝐥𝐞 💕\n━━━━━━━━━━━━━━━━\n👤 𝐘𝐨𝐮: %1\n👤 𝐌𝐚𝐭𝐜𝐡: %2\n💞 𝐋𝐨𝐯𝐞 𝐏𝐞𝐫𝐜𝐞𝐧𝐭𝐚𝐠𝐞: %3%\n━━━━━━━━━━━━━━━━\n✨ 𝐏𝐞𝐫𝐟𝐞𝐜𝐭 𝐌𝐚𝐭𝐜𝐡 ✨",
-      error: "❌ Error: %1"
-    }
-  },
-
-  onStart: async function ({ api, event, message, getLang }) {
-    const outputPath = path.join(__dirname, "cache", `pair6_${event.senderID}_${Date.now()}.png`);
-    if (!fs.existsSync(path.dirname(outputPath))) fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-
+  onStart: async function ({ api, event, usersData }) {
     try {
-      api.setMessageReaction("💕", event.messageID, () => {}, true);
-      
+      const senderData = await usersData.get(event.senderID);
+      const senderName = senderData?.name || "User";
+
       const threadData = await api.getThreadInfo(event.threadID);
-      const users = threadData.userInfo;
-      
-      const myData = users.find((u) => u.id === event.senderID);
-      if (!myData || !myData.gender) return message.reply(getLang("noGender"));
-      
-      const myGender = myData.gender.toUpperCase();
-      
-      let matchCandidates = [];
-      if (myGender === "MALE") {
-        matchCandidates = users.filter((u) => u.gender === "FEMALE" && u.id !== event.senderID);
-      } else if (myGender === "FEMALE") {
-        matchCandidates = users.filter((u) => u.gender === "MALE" && u.id !== event.senderID);
+      const users = threadData.userInfo || [];
+
+      const me = users.find(u => u.id == event.senderID);
+
+      if (!me || !me.gender)
+        return api.sendMessage(
+          "⚠️ Could not determine your gender.",
+          event.threadID,
+          event.messageID
+        );
+
+      let matchList = [];
+
+      if (me.gender === "MALE") {
+        matchList = users.filter(
+          u => u.gender === "FEMALE" && u.id != event.senderID
+        );
+      } else if (me.gender === "FEMALE") {
+        matchList = users.filter(
+          u => u.gender === "MALE" && u.id != event.senderID
+        );
       } else {
-        matchCandidates = users.filter((u) => u.id !== event.senderID);
+        return api.sendMessage(
+          "⚠️ Your gender is undefined. Cannot find a match!",
+          event.threadID,
+          event.messageID
+        );
       }
-      
-      if (matchCandidates.length === 0) {
-        api.setMessageReaction("😢", event.messageID, () => {}, true);
-        return message.reply(getLang("noMatch"));
-      }
-      
-      const selectedMatch = matchCandidates[Math.floor(Math.random() * matchCandidates.length)];
-      
-      const name1 = myData.name || "You";
-      const name2 = selectedMatch.name || "Partner";
-      const percentage = Math.floor(Math.random() * 100) + 1;
-      
-      const apiUrl = await baseApiUrl();
-      
-      // API same, style=6 (রোমান্টিক অ্যানিমে কাপল)
-      const { data } = await axios.get(`${apiUrl}/api/pair/mahmud`, {
-        params: {
-          user1: event.senderID,
-          user2: selectedMatch.id,
-          style: 6  // style 6 = romantic anime couple with heart background
+
+      if (!matchList.length)
+        return api.sendMessage(
+          "🌚 No suitable match found in the group.",
+          event.threadID,
+          event.messageID
+        );
+
+      const match = matchList[Math.floor(Math.random() * matchList.length)];
+      const matchName = match.name;
+
+      const canvas = createCanvas(800, 400);
+      const ctx = canvas.getContext("2d");
+
+      const bg = await loadImage(
+        "https://i.postimg.cc/tRFY2HBm/0602f6fd6933805cf417774fdfab157e.jpg"
+      );
+
+      const img1 = await loadImage(
+        `https://graph.facebook.com/${event.senderID}/picture?width=720&height=720`
+      );
+
+      const img2 = await loadImage(
+        `https://graph.facebook.com/${match.id}/picture?width=720&height=720`
+      );
+
+      ctx.drawImage(bg, 0, 0, 800, 400);
+      ctx.drawImage(img1, 385, 40, 170, 170);
+      ctx.drawImage(img2, 587, 190, 180, 170);
+
+      const filePath = path.join(__dirname, "pair6.png");
+      fs.writeFileSync(filePath, canvas.toBuffer("image/png"));
+
+      const lovePercent = Math.floor(Math.random() * 31) + 70;
+
+      api.sendMessage(
+        {
+          body: `𝗦𝘂𝗰𝗰𝗲𝘀𝘀𝗳𝘂𝗹 𝗽𝗮𝗶𝗿𝗶𝗻𝗴!\n・ ${senderName} 🎀\n・ ${matchName} 🎀\n💌🫶🏻𝗪𝗶𝘀𝗵 𝘆𝗼𝘂 𝘁𝘄𝗼 𝗵𝘂𝗻𝗱𝗿𝗲𝗱 𝘆𝗲𝗮𝗿𝘀 𝗼𝗳 𝗵𝗮𝗽𝗽𝗶𝗻𝗲𝘀𝘀 💝💝\n\n𝗟𝗼𝘃𝗲 𝗽𝗲𝗿𝗰𝗲𝗻𝘁𝗮𝗴𝗲: ${lovePercent}% 💙✨`,
+          attachment: fs.createReadStream(filePath)
         },
-        responseType: "arraybuffer",
-        timeout: 30000
-      });
-      
-      fs.writeFileSync(outputPath, Buffer.from(data));
-      
-      return message.reply({
-        body: getLang("success", name1, name2, percentage),
-        attachment: fs.createReadStream(outputPath)
-      }, () => {
-        api.setMessageReaction("✅", event.messageID, () => {}, true);
-        if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath);
-      });
-      
+        event.threadID,
+        () => fs.unlinkSync(filePath),
+        event.messageID
+      );
+
     } catch (err) {
-      console.error("Pair6 Error:", err);
-      api.setMessageReaction("❌", event.messageID, () => {}, true);
-      if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath);
-      return message.reply(getLang("error", err.message));
+      api.sendMessage(
+        "❌  An unknown error occurred while trying to find a match.\n" +
+        err.message,
+        event.threadID,
+        event.messageID
+      );
     }
   }
 };
